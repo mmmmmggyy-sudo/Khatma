@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ختمة الجماعة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a4c35">
+<style>
+:root{--bg:#f4f8f5;--card:#fff;--text:#16352b;--muted:#5f7a6e;--g:#0f6b4b;--g2:#0a4c35;--gold:#b58a2e;--line:#d6e4dc;--done:#e3f3ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a15;--card:#162620;--text:#e6f1ea;--muted:#93ada1;--g:#3fbf92;--g2:#0a4c35;--gold:#d4aa4f;--line:#264036;--done:#1b3a2e}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Amiri","Noto Naskh Arabic",system-ui,Tahoma,serif;line-height:1.7;font-size:17px}
+main{max-width:560px;margin:0 auto;padding:0 14px 30px}
+.hero{background:var(--g2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23d4aa4f' stroke-opacity='.35' stroke-width='1'%3E%3Cpath d='M30 4l6 14 14-6-6 14 14 6-14 6 6 14-14-6-6 14-6-14-14 6 6-14-14-6 14-6-6-14 14 6z'/%3E%3Ccircle cx='30' cy='30' r='6'/%3E%3C/g%3E%3C/svg%3E");color:#fff;text-align:center;padding:26px 16px 22px;margin:0 -14px 14px;border-radius:0 0 28px 28px;border-bottom:3px solid var(--gold)}
+.hero small{opacity:.85;display:block}
+h1{font-size:2rem;margin:2px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:1.15rem;margin:0 0 8px;color:var(--g)}
+.juz{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.juz.done{background:var(--done)}
+.num{width:42px;height:42px;flex:none;display:grid;place-items:center;background:var(--g);color:#fff;font-weight:700;border-radius:50% 50% 50% 8px}
+.t{flex:1}.t small{color:var(--muted);display:block}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--g);background:var(--g);color:#fff;padding:8px 18px}
+button.o{background:transparent;color:var(--g)}
+button.w{width:100%;margin-top:8px}
+button:disabled{background:transparent;color:var(--g);border-color:transparent;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);margin-top:8px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.m{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.m:last-child{border:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.chip{font-size:.85rem;padding:0 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.chip.d{background:var(--g);border-color:var(--g);color:#fff}
+.note{font-size:.9rem;color:var(--muted);margin:6px 0 0}
+.err{color:#b3261e}
+.x{padding:0 8px;font-size:.8rem}
+.ltr{direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+<main>
+<div class="hero"><small>بسم الله الرحمن الرحيم</small><h1>ختمة الجماعة</h1><small>اقرأ جزءك وأتمّه مع إخوانك</small></div>
+<div id="app"></div>
+<div id="rc"></div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,FacebookAuthProvider,RecaptchaVerifier,signInWithPhoneNumber,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,setDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ===== الصق إعدادات مشروعك هنا (من Firebase Console > Project settings > Your apps) =====
+const firebaseConfig={apiKey:"AIzaSyBg40PWrwvd6faam6X6fUFcIjvedbUjhJo",authDomain:"khtma-d6950.firebaseapp.com",projectId:"khtma-d6950",appId:"1:228094498071:web:f21499af0d81b00c2ed352"};
+// ===================================================================================
+
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb);
+auth.languageCode="ar";
+const app=document.getElementById("app");
+let U=null,kid=null,kh=null,members=[],done={},unsubs=[],doneKey="",msg="",phoneStep=0,confirmation=null;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const khRef=()=>doc(db,"khatmas",kid);
+const myName=()=>U.displayName||("عضو "+(U.phoneNumber||"").slice(-4));
+function shiftNow(){if(!kh||!kh.start)return 0;let d=new Date(kh.start+"T00:00:00"),t=new Date();t.setHours(0,0,0,0);let c=0;
+  for(let n=0;n<4000&&d<t;n++){d.setDate(d.getDate()+1);const w=d.getDay();if(d<=t&&(w===1||w===4))c++}return c}
+function nextDate(){const d=new Date();d.setHours(0,0,0,0);for(;;){d.setDate(d.getDate()+1);const w=d.getDay();if(w===1||w===4)break}
+  try{return d.toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"})}catch(e){return iso(d)}}
+const sorted=()=>members.slice().sort((a,b)=>(a.joinedAt-b.joinedAt)||(a.id<b.id?-1:1));
+const juzFor=(i,N,sh)=>{const r=[];for(let j=0;j<30;j++)if(j%N===i)r.push(((j+sh)%30)+1);return r};
+const doneSet=(id,sh)=>{const d=done[id];return(d&&d.epoch===kh.epoch&&d.shift===sh&&d.juz)?d.juz:[]};
+const link=()=>location.origin+location.pathname+"?k="+kid;
+const fail=e=>{msg=(e&&e.message)||"صار خطأ";render()};
+
+function clear(){unsubs.forEach(u=>u());unsubs=[];kh=null;members=[];done={};doneKey=""}
+function open(id){
+  clear();kid=id;try{localStorage.setItem("khatma-last",id)}catch(e){}
+  unsubs.push(onSnapshot(khRef(),s=>{kh=s.exists()?s.data():null;if(!s.exists())msg="هذي الختمة غير موجودة";syncDone();render()},fail));
+  unsubs.push(onSnapshot(collection(db,"khatmas",id,"members"),q=>{members=q.docs.map(d=>({id:d.id,name:d.data().name||"عضو",joinedAt:d.data().joinedAt||0}));render()},fail));
+}
+function syncDone(){ // المسؤول وصاحب الجزء الأخير يقرأون الكل، والباقي يقرأ حالته فقط
+  if(!kh||!U)return;const all=kh.owner===U.uid||kh.holder===U.uid,key=(all?"all":"me")+kh.epoch;
+  if(key===doneKey)return;doneKey=key;done={};
+  if(all)unsubs.push(onSnapshot(collection(db,"khatmas",kid,"done"),q=>{done={};q.docs.forEach(d=>done[d.id]=d.data());render()},fail));
+  else unsubs.push(onSnapshot(doc(db,"khatmas",kid,"done",U.uid),s=>{done={};if(s.exists())done[U.uid]=s.data();render()},fail));
+}
+async function create(name){
+  const ref=doc(collection(db,"khatmas"));
+  await setDoc(ref,{owner:U.uid,name:name||"ختمة",start:null,epoch:0,holder:"",createdAt:Date.now()});
+  history.replaceState(null,"","?k="+ref.id);open(ref.id)}
+const join=()=>setDoc(doc(db,"khatmas",kid,"members",U.uid),{name:myName(),joinedAt:Date.now()}).catch(fail);
+
+function loginView(){
+  const c=el("div","card");c.appendChild(el("h2",null,"سجّل دخولك"));
+  const g=el("button","w","الدخول بحساب Google");g.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
+  const f=el("button","w o","الدخول بحساب Facebook");f.onclick=()=>signInWithPopup(auth,new FacebookAuthProvider()).catch(fail);
+  c.append(g,f,el("p","note","أو برقم الهاتف:"));
+  const inp=el("input","ltr");inp.type="tel";
+  if(phoneStep===0){inp.placeholder="+9647XXXXXXXXX";const b=el("button","w","أرسل الرمز");
+    b.onclick=async()=>{try{window.rv=window.rv||new RecaptchaVerifier(auth,"rc",{size:"invisible"});
+      confirmation=await signInWithPhoneNumber(auth,inp.value.trim(),window.rv);phoneStep=1;msg="";render()}catch(e){fail(e)}};
+    c.append(inp,b)}
+  else{inp.placeholder="رمز التحقق";const b=el("button","w","تأكيد");
+    b.onclick=()=>confirmation.confirm(inp.value.trim()).then(()=>{phoneStep=0}).catch(fail);c.append(inp,b)}
+  if(msg)c.appendChild(el("p","note err",msg));app.appendChild(c)}
+
+function render(){
+  app.innerHTML="";
+  if(!U){loginView();return}
+  const bar=el("div","note",myName()+" · ");const so=el("button","o x","خروج");so.onclick=()=>{clear();kid=null;signOut(auth)};bar.appendChild(so);app.appendChild(bar);
+  if(!kid){
+    const c=el("div","card");c.appendChild(el("h2",null,"ختمة جديدة"));
+    const n=el("input");n.placeholder="اسم الختمة";const b=el("button","w","إنشاء");b.onclick=()=>create(n.value.trim()).catch(fail);
+    c.append(n,b);app.appendChild(c);
+    app.appendChild(el("p","note","إذا وصلك رابط دعوة افتحه مباشرة."));return}
+  if(!kh){app.appendChild(el("div","card note"+(msg?" err":""),msg||"جارٍ التحميل..."));return}
+  const owner=kh.owner===U.uid,ms=sorted(),N=ms.length,sh=shiftNow(),me=ms.findIndex(m=>m.id===U.uid),started=!!kh.start;
+  const top=el("div","card");top.appendChild(el("h2",null,kh.name));
+  if(started)top.appendChild(el("p","note","الدوران القادم: "+nextDate()+" بعد منتصف الليل"));
+  app.appendChild(top);
+  if(!started){
+    top.appendChild(el("p","note",owner?"ابدأ الختمة بعد ما ينضم الأعضاء، لأن توزيع الأجزاء يتغير مع كل عضو جديد.":"بانتظار المسؤول يبدأ الختمة."));
+    if(owner){const b=el("button","w","ابدأ الختمة اليوم");b.onclick=()=>updateDoc(khRef(),{start:iso(new Date())}).catch(fail);top.appendChild(b)}}
+  if(me<0){const b=el("button","w","انضم للختمة");b.onclick=join;top.appendChild(b)}
+  else if(started){
+    const mine=juzFor(me,N,sh),ds=doneSet(U.uid,sh),c=el("div","card");c.appendChild(el("h2",null,"أجزائي هذه الدورة"));
+    if(!mine.length)c.appendChild(el("p","note","ما عندك أجزاء هذه الدورة."));
+    mine.forEach(j=>{const dn=ds.includes(j),r=el("div","juz"+(dn?" done":""));r.appendChild(el("span","num",String(j)));
+      const t=el("span","t");t.appendChild(el("b",null,"الجزء "+j));t.appendChild(el("small",null,dn?"أتممته، بارك الله فيك":"بانتظار قراءتك"));r.appendChild(t);
+      const b=el("button",null,dn?"تم ✓":"تم");b.disabled=dn;
+      b.onclick=()=>{b.disabled=true;setDoc(doc(db,"khatmas",kid,"done",U.uid),{epoch:kh.epoch,shift:sh,juz:[...ds,j]}).catch(fail)};
+      r.appendChild(b);c.appendChild(r)});
+    app.appendChild(c)}
+  if(started&&N){ // تحديث صاحب الجزء الأخير
+    let h="";ms.forEach((m,i)=>{if(juzFor(i,N,sh).includes(30))h=m.id});
+    if(me>=0&&h&&kh.holder!==h)updateDoc(khRef(),{holder:h}).catch(()=>{})}
+  if(started&&(owner||kh.holder===U.uid)){
+    let tot=0;ms.forEach(m=>tot+=doneSet(m.id,sh).length);
+    const c=el("div","card");c.appendChild(el("h2",null,"متابعة الختمة"));
+    const bar2=el("div","bar"),fill=document.createElement("i");fill.style.width=Math.round(tot*100/30)+"%";bar2.appendChild(fill);c.appendChild(bar2);
+    c.appendChild(el("p","note","أُنجز "+tot+" من 30 جزء"+(owner?"":" · تشوف هذا لأن عندك الجزء الأخير")));
+    ms.forEach((m,i)=>{const row=el("div","m");row.appendChild(el("span",null,m.name));const ch=el("span","chips"),d=doneSet(m.id,sh);
+      juzFor(i,N,sh).forEach(j=>ch.appendChild(el("span","chip"+(d.includes(j)?" d":""),String(j))));
+      if(owner){const x=el("button","o x","حذف");x.onclick=()=>deleteDoc(doc(db,"khatmas",kid,"members",m.id)).catch(fail);ch.appendChild(x)}
+      row.appendChild(ch);c.appendChild(row)});app.appendChild(c)}
+  if(owner){
+    const a=el("div","card");a.appendChild(el("h2",null,"دعوة الأعضاء"));
+    const l=el("input","ltr");l.readOnly=true;l.value=link();a.appendChild(l);
+    const w=el("button","w","إرسال عبر واتساب");w.onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("تعال شاركنا بالختمة: "+link()),"_blank");a.appendChild(w);
+    const cp=el("button","w o","نسخ الرابط");cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link());cp.textContent="تم النسخ"};a.appendChild(cp);
+    if(started){const rb=el("button","w o","إعادة بدء الختمة من اليوم");
+      rb.onclick=()=>{if(rb.dataset.s)updateDoc(khRef(),{start:iso(new Date()),epoch:(kh.epoch||0)+1}).catch(fail);else{rb.dataset.s=1;rb.textContent="اضغط مرة ثانية للتأكيد"}};a.appendChild(rb)}
+    app.appendChild(a)}
+  if(msg)app.appendChild(el("p","note err",msg));
+}
+onAuthStateChanged(auth,u=>{U=u;msg="";
+  if(u){let k=new URLSearchParams(location.search).get("k");
+    if(!k){try{k=localStorage.getItem("khatma-last")}catch(e){}}
+    if(k)open(k);else render()}
+  else{clear();kid=null;render()}});
+render();
+</script>
+</body>
+</html>
